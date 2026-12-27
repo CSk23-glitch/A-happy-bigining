@@ -6,3 +6,4 @@ The story is encrypted in `story.js` with AES-256-GCM. The 256-bit decryption ke
 
 ## Deploying
 Enable GitHub Pages for the main branch, root directory, in Settings → Pages. The website requires HTTPS (or localhost) for Web Crypto.
+New Year countdown enabled.
