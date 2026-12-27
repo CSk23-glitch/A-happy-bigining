@@ -23,7 +23,15 @@ function waitForRelease(){
   const tile=document.createElement("div"),value=document.createElement("strong"),caption=document.createElement("small");
   caption.textContent=label;tile.append(value,caption);counter.append(tile);return value;
  });
- gate.append(counter,date);
+ const audioButton=document.createElement("button");
+ audioButton.id="gate-music";
+ audioButton.type="button";
+ audioButton.className="primary";
+ audioButton.style.marginTop="24px";
+ audioButton.textContent="Play music ♫";
+ audioButton.setAttribute("aria-pressed","false");
+ audioButton.addEventListener("click",toggleMusic);
+ gate.append(counter,date,audioButton);
  return new Promise(resolve=>{
   let interval,finished=false;
   function tick(){
@@ -94,12 +102,39 @@ function updateCountdown(){
 $("next").addEventListener("click",()=>render(idx===chapters.length-1?0:idx+1));
 $("back").addEventListener("click",()=>render(idx-1));
 document.addEventListener("keydown",e=>{if(!unlocked||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;if(e.key==="ArrowLeft")render(idx-1);if(e.key==="ArrowRight"&&idx<chapters.length-1)render(idx+1)});
-$("sound").addEventListener("click",async()=>{
+let musicBusy=false;
+function syncMusicControls(label){
+ const text=label||(playing?"Pause music":"Play music");
+ $("sound").setAttribute("aria-pressed",String(playing));
+ $("sound-label").textContent=text;
+ $("sound").disabled=musicBusy;
+ const gateButton=$("gate-music");
+ if(gateButton){
+  gateButton.setAttribute("aria-pressed",String(playing));
+  gateButton.textContent=text+" ♫";
+  gateButton.disabled=musicBusy;
+ }
+}
+async function toggleMusic(){
+ if(musicBusy)return;
  const music=$("music");
- try{if(playing){music.pause();playing=false}else{music.volume=.35;await music.play();playing=true}
- $("sound").setAttribute("aria-pressed",String(playing));$("sound-label").textContent=playing?"Music on":"Music off";
- }catch(e){$("sound-label").textContent="Music unavailable"}
-});
+ if(playing){music.pause();playing=false;syncMusicControls();return}
+ musicBusy=true;syncMusicControls("Loading music…");
+ let label;
+ try{
+  music.volume=.35;
+  await music.play();
+  playing=true;
+ }catch(error){
+  playing=false;
+  label="Try music again";
+ }finally{
+  musicBusy=false;syncMusicControls(label);
+ }
+}
+$("sound").addEventListener("click",toggleMusic);
+$("music").addEventListener("pause",()=>{playing=false;syncMusicControls()});
+$("music").addEventListener("playing",()=>{playing=true;if(!musicBusy)syncMusicControls()});
 const canvas=$("sky"),ctx=canvas.getContext("2d");let W=0,H=0,D=1,stars=[],particles=[];
 function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);stars=Array.from({length:Math.max(65,Math.min(220,Math.round(W*H/6500)))},()=>({x:Math.random()*W,y:Math.random()*H,r:.35+Math.random()*1.15,phase:Math.random()*6.28,a:.28+Math.random()*.55}));if(reduced)draw(0)}
 function burst(kind){
