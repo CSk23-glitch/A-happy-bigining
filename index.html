@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#111329">
+<title>A Happy Beginning</title>
+<meta name="description" content="A little New Year surprise, written for someone special.">
+<link rel="stylesheet" href="style.css">
+<script defer src="story.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-scene="night">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+<div class="horizon" aria-hidden="true"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-star">✧</span><span>A happy beginning</span></div>
+    <button class="sound" id="sound" type="button" aria-pressed="false" hidden><span aria-hidden="true">♫</span> <span id="sound-label">Music off</span></button>
+  </header>
+  <main class="stage">
+    <section id="gate" class="letter gate" aria-labelledby="gate-title">
+      <div class="ornament" aria-hidden="true"><span></span>✧<span></span></div>
+      <p class="eyebrow">A little New Year surprise</p>
+      <h1 id="gate-title">A letter<br><em>just for you.</em></h1>
+      <p id="gate-message" class="lead" role="status">Opening your little surprise…</p>
+      <noscript><p>Enable JavaScript to open this letter.</p></noscript>
+    </section>
+    <section id="story" class="letter" hidden aria-live="polite">
+      <div id="decoration" class="ornament" aria-hidden="true"><span></span>✧<span></span></div>
+      <p id="eyebrow" class="eyebrow"></p>
+      <h1 id="headline" tabindex="-1"></h1>
+      <div id="message" class="message"></div>
+      <div class="countdown" id="countdown" hidden aria-label="Countdown to New Year in India"></div>
+      <p id="signature" class="signature" hidden></p>
+      <div class="actions">
+        <button id="next" type="button" class="primary"></button>
+        <button id="back" type="button" class="secondary">Go back</button>
+      </div>
+    </section>
+  </main>
+  <footer class="footer" id="footer" hidden>
+    <div id="progress" class="progress" aria-label="Story progress"></div>
+    <p id="step"></p>
+  </footer>
+</div>
+<audio id="music" src="music.mp3" preload="none" loop></audio>
+</body>
+</html>
