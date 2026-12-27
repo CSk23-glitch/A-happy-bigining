@@ -2,11 +2,55 @@
 const $=id=>document.getElementById(id);
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let chapters=[], idx=0, countdownTimer, playing=false, unlocked=false;
+const releaseAt = Date.parse("2027-01-01T00:00:00+05:30");
+// The countdown uses India Standard Time, regardless of the visitor's timezone.
+function waitForRelease(){
+ if(Date.now()>=releaseAt)return Promise.resolve();
+ const gate=$("gate");
+ $("gate-message").textContent="A little surprise is waiting for you. The letter opens when the new year begins.";
+ const counter=document.createElement("div");
+ counter.className="countdown";
+ counter.setAttribute("role","timer");
+ counter.setAttribute("aria-label","Time until the New Year surprise opens");
+ counter.setAttribute("aria-live","off");
+ const date=document.createElement("p");
+ date.className="lead";
+ date.style.marginTop="16px";
+ date.style.fontSize="14px";
+ date.textContent="1 January 2027 · 12:00 AM IST";
+ const units=[["days",86400],["hours",3600],["mins",60],["secs",1]];
+ const digits=units.map(([label])=>{
+  const tile=document.createElement("div"),value=document.createElement("strong"),caption=document.createElement("small");
+  caption.textContent=label;tile.append(value,caption);counter.append(tile);return value;
+ });
+ gate.append(counter,date);
+ return new Promise(resolve=>{
+  let interval,finished=false;
+  function tick(){
+   if(finished)return;
+   const remaining=releaseAt-Date.now();
+   if(remaining<=0){
+    finished=true;clearInterval(interval);
+    document.removeEventListener("visibilitychange",tick);
+    counter.hidden=true;date.hidden=true;
+    $("gate-message").textContent="Happy New Year! Opening your little surprise…";
+    resolve();return;
+   }
+   const seconds=Math.ceil(remaining/1000);
+   const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+   digits.forEach((el,i)=>{const value=String(values[i]).padStart(2,"0");if(el.textContent!==value)el.textContent=value});
+  }
+  interval=setInterval(tick,250);
+  document.addEventListener("visibilitychange",tick);
+  tick();
+ });
+}
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 async function unlock(){
  try{
   const token=location.hash.slice(1);
   if(!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw new Error("missing");
+  await waitForRelease();
   const key=await crypto.subtle.importKey("raw",b64(token),"AES-GCM",false,["decrypt"]);
   const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(window.ENVELOPE.iv)},key,b64(window.ENVELOPE.data));
   chapters=JSON.parse(new TextDecoder().decode(bytes));
