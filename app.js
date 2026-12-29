@@ -46,7 +46,7 @@ function waitForRelease(){
    }
    const seconds=Math.ceil(remaining/1000);
    const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
-   digits.forEach((el,i)=>{const value=String(values[i]).padStart(2,"0");if(el.textContent!==value)el.textContent=value});
+   digits.forEach((el,i)=>{const value=String(values[i]).padStart(2,"0");if(el.textContent!==value){el.textContent=value;el.classList.remove("digit-tick");void el.offsetWidth;el.classList.add("digit-tick")}});
   }
   interval=setInterval(tick,250);
   document.addEventListener("visibilitychange",tick);
@@ -63,15 +63,19 @@ async function unlock(){
   const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(window.ENVELOPE.iv)},key,b64(window.ENVELOPE.data));
   chapters=JSON.parse(new TextDecoder().decode(bytes));
   if(!Array.isArray(chapters)||!chapters.length) throw Error("Invalid letter");
+  await openEnvelope();
   unlocked=true;
+  beginPetals();
   $("gate").hidden=true; $("story").hidden=false; $("footer").hidden=false; $("sound").hidden=false;
   render(0,false);
+  burst("hearts");
  } catch(err) {
   $("gate-message").textContent="This little letter is private. Please open the complete special link you were sent.";
  }
 }
 function render(i,focus=true){
  if(!unlocked||i<0||i>=chapters.length) return;
+ finishTyping();
  idx=i;const c=chapters[i];
  document.body.dataset.scene=c.scene;
  $("eyebrow").textContent=c.eyebrow;
@@ -79,6 +83,8 @@ function render(i,focus=true){
  if(c.accent){head.append(document.createElement("br"));const em=document.createElement("em");em.textContent=c.accent;head.append(em)}
  const msg=$("message");msg.replaceChildren();
  for(const [kind,content] of c.paragraphs){const p=document.createElement("p");p.className=kind;p.textContent=content;if(content.includes("\n"))p.style.whiteSpace="pre-line";msg.append(p)}
+ if(i===0)typeLetter(msg);
+ updateFinale(c.scene==="finale");
  $("next").textContent=c.button;$("back").hidden=i===0;
  $("signature").hidden=!c.signature;$("signature").textContent=c.signature||"";
  $("decoration").innerHTML='<span></span>'+ (c.scene==="reveal"||c.scene==="finale"?"♡":"✧")+'<span></span>';
@@ -151,4 +157,98 @@ function draw(t){ctx.clearRect(0,0,W,H);
  particles=particles.filter(p=>p.life>0);ctx.globalAlpha=1;
  if(!reduced)requestAnimationFrame(draw)
 }
-window.addEventListener("resize",resize);resize();if(!reduced)requestAnimationFrame(draw);unlock();
+// Decorative effects never read or change the encrypted story or release time.
+function seedAtmosphere(){
+ const layer=$("atmosphere");
+ if(reduced)return;
+ const count=innerWidth<600?18:34;
+ for(let n=0;n<count;n++){
+  const mote=document.createElement("span");
+  mote.className="gold-mote";
+  mote.style.setProperty("--x",(Math.random()*100)+"%");
+  mote.style.setProperty("--drift",(Math.random()*84-42)+"px");
+  mote.style.setProperty("--size",(2+Math.random()*4)+"px");
+  mote.style.setProperty("--duration",(8+Math.random()*10)+"s");
+  mote.style.setProperty("--delay",(-Math.random()*18)+"s");
+  layer.append(mote);
+ }
+}
+async function openEnvelope(){
+ $("gate-message").textContent="Happy New Year! Opening your little surprise…";
+ $("gate").classList.add("opening");
+ if(!reduced){
+  burst("fireworks");
+  await new Promise(resolve=>setTimeout(resolve,1050));
+ }
+}
+function beginPetals(){
+ if(reduced)return;
+ const layer=$("atmosphere");
+ layer.classList.add("petals-active");
+ const count=innerWidth<600?12:22;
+ for(let n=0;n<count;n++){
+  const petal=document.createElement("span");
+  petal.className="rose-petal";
+  petal.style.setProperty("--x",(Math.random()*100)+"%");
+  petal.style.setProperty("--drift",(Math.random()*120-60)+"px");
+  petal.style.setProperty("--size",(7+Math.random()*10)+"px");
+  petal.style.setProperty("--duration",(8+Math.random()*11)+"s");
+  petal.style.setProperty("--delay",(-Math.random()*18)+"s");
+  petal.style.setProperty("--spin",(120+Math.random()*350)+"deg");
+  layer.append(petal);
+ }
+}
+let typingFrame=0,typingEntries=[];
+function finishTyping(){
+ if(typingFrame)cancelAnimationFrame(typingFrame);
+ typingFrame=0;
+ for(const {p,full,visual} of typingEntries){
+  visual.remove();full.replaceWith(document.createTextNode(full.textContent));
+  p.classList.remove("typing-line");
+ }
+ typingEntries=[];
+}
+function typeLetter(message){
+ if(reduced)return;
+ const entries=Array.from(message.children).map(p=>{
+  const content=p.textContent;
+  const full=document.createElement("span"),visual=document.createElement("span");
+  full.className="typing-full";full.textContent=content;
+  visual.className="typing-visual";visual.setAttribute("aria-hidden","true");
+  p.classList.add("typing-line");p.replaceChildren(full,visual);
+  return {p,full,visual,chars:Array.from(content)};
+ });
+ typingEntries=entries;
+ const total=entries.reduce((n,e)=>n+e.chars.length,0);
+ if(!total){finishTyping();return}
+ const start=performance.now(),duration=Math.min(3200,Math.max(850,total*13));
+ function step(now){
+  let remaining=Math.floor(Math.min(1,(now-start)/duration)*total);
+  for(const e of entries){
+   const n=Math.max(0,Math.min(e.chars.length,remaining));
+   e.visual.textContent=e.chars.slice(0,n).join("");
+   remaining-=e.chars.length;
+  }
+  if(now-start<duration){typingFrame=requestAnimationFrame(step)}
+  else finishTyping();
+ }
+ typingFrame=requestAnimationFrame(step);
+}
+function updateFinale(show){
+ const finale=$("finale-art");
+ finale.hidden=!show;
+ const symbol=$("infinity-stars");symbol.replaceChildren();
+ if(!show)return;
+ for(let n=0;n<68;n++){
+  const t=n*Math.PI*2/68,den=1+Math.sin(t)**2;
+  const star=document.createElement("span");
+  star.style.left=(50+44*Math.cos(t)/den)+"%";
+  star.style.top=(50+98*Math.sin(t)*Math.cos(t)/den)+"%";
+  star.style.setProperty("--from-x",(Math.random()*140-70)+"px");
+  star.style.setProperty("--from-y",(Math.random()*85-42)+"px");
+  star.style.setProperty("--arrival",(n*16)+"ms");
+  star.style.setProperty("--size",(n%7===0?4:2)+"px");
+  symbol.append(star);
+ }
+}
+window.addEventListener("resize",resize);resize();seedAtmosphere();if(!reduced)requestAnimationFrame(draw);unlock();
