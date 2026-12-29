@@ -23,3 +23,35 @@ body[data-scene="dawn"]{background:radial-gradient(ellipse at 50% 90%,#65435a 0,
 .enter{animation:enter .65s cubic-bezier(.2,.65,.25,1) both}@keyframes enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:420px){.shell{padding-left:13px;padding-right:13px}.topbar{gap:5px}.brand{font-size:14px}.brand-star{font-size:21px}.sound{font-size:12px;padding:8px}.letter{border-radius:23px;padding:31px 20px 25px}.letter:before{border-radius:17px;inset:7px}.eyebrow{font-size:11px}.stage{padding:24px 0}.message,.lead{line-height:1.58}.primary{width:100%}.actions{margin-top:24px}.ornament{margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Cinematic, non-interactive ambient effects. */
+#atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.gold-mote,.rose-petal{position:absolute;left:var(--x);width:var(--size);height:var(--size);pointer-events:none;will-change:transform,opacity}
+.gold-mote{bottom:-14px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px 2px #f7cf7980;animation:gold-rise var(--duration) var(--delay) linear infinite}
+.petals-active .gold-mote{animation:none;opacity:0}
+.rose-petal{top:-24px;height:calc(var(--size)*.72);border-radius:70% 18% 65% 38%;background:linear-gradient(135deg,#ffe2e2,#e79cae 55%,#a44e78);box-shadow:0 0 10px #edb2d329;animation:petal-fall var(--duration) var(--delay) linear infinite}
+@keyframes gold-rise{0%{opacity:0;transform:translate3d(0,0,0)}15%{opacity:.8}80%{opacity:.45}100%{opacity:0;transform:translate3d(var(--drift),-110dvh,0)}}
+@keyframes petal-fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}12%{opacity:.74}86%{opacity:.55}100%{opacity:0;transform:translate3d(var(--drift),110dvh,0) rotate(var(--spin))}}
+.gate .countdown div{box-shadow:inset 0 0 12px #f6d28b0b,0 0 18px #f6d28b0c}
+.digit-tick{animation:digit-glow .45s ease-out}
+@keyframes digit-glow{from{color:#fff8db;text-shadow:0 0 12px #ffdb8d}to{color:#ffe2ad;text-shadow:none}}
+.envelope-art{width:92px;height:56px;position:relative;margin:0 auto 22px;filter:drop-shadow(0 6px 15px #e1ad6550);perspective:400px}
+.envelope-back,.envelope-front,.envelope-flap,.envelope-paper,.envelope-seal{position:absolute}
+.envelope-back{inset:0;border-radius:5px;background:#af7950;border:1px solid #f8d28f}
+.envelope-paper{inset:5px 10px 5px;background:#ffe9bd;border-radius:3px;color:#a75e75;font:26px Georgia,serif;display:grid;place-items:center;transform:translateY(0);transition:transform .7s .2s ease}
+.envelope-front{inset:0;border-radius:5px;background:linear-gradient(145deg,#e8ba82,#b98056);clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%)}
+.envelope-flap{inset:0 0 auto;height:33px;background:linear-gradient(155deg,#f5d39f,#d5a26e);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s ease}
+.envelope-seal{left:50%;top:25px;transform:translate(-50%,-50%);background:#9b5168;border:1px solid #e6adba;color:#ffdfbc;border-radius:50%;width:21px;height:21px;font-size:14px;line-height:19px;transition:opacity .2s}
+.opening .envelope-flap{transform:rotateX(180deg)}
+.opening .envelope-paper{transform:translateY(-29px)}
+.opening .envelope-seal{opacity:0}
+.typing-line{position:relative}
+.typing-full{opacity:0}
+.typing-visual{position:absolute;inset:0;pointer-events:none}
+#finale-art{margin:28px auto 0}
+#infinity-stars{position:relative;width:min(170px,75%);height:64px;margin:0 auto 15px;filter:drop-shadow(0 0 6px #f9d891)}
+#infinity-stars span{position:absolute;width:var(--size);height:var(--size);margin-left:-1px;margin-top:-1px;border-radius:50%;background:#ffe8b0;box-shadow:0 0 5px #f5d891;animation:star-arrival 1s var(--arrival) cubic-bezier(.16,.8,.2,1) both}
+.finale-caption{font-family:Georgia,serif;font-size:clamp(17px,3vw,21px);line-height:1.5;color:#ffe2ad;margin:0;animation:final-caption .8s 1.5s both}
+@keyframes star-arrival{from{opacity:0;transform:translate(var(--from-x),var(--from-y)) scale(.4)}to{opacity:1;transform:none}}
+@keyframes final-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#atmosphere{display:none}.typing-full{opacity:1}.typing-visual{display:none}}
