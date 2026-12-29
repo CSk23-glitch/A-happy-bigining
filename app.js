@@ -73,18 +73,62 @@ async function unlock(){
   $("gate-message").textContent="This little letter is private. Please open the complete special link you were sent.";
  }
 }
+let finalLetterTimer=0;
+function closeFinalLetter(){
+ clearTimeout(finalLetterTimer);
+ finalLetterTimer=0;
+ $("story").classList.remove("sealed-last","unfolded-last");
+ $("final-envelope").classList.remove("tear-open");
+ $("final-envelope").hidden=true;
+ $("letter-content").hidden=false;
+ $("open-final-letter").disabled=false;
+ $("open-final-letter").setAttribute("aria-expanded","false");
+ $("next").hidden=false;
+}
+function prepareFinalLetter(chapter){
+ $("story").classList.add("sealed-last");
+ $("envelope-eyebrow").textContent=chapter.eyebrow;
+ $("letter-content").hidden=true;
+ $("final-envelope").hidden=false;
+ $("next").hidden=true;
+}
+function revealFinalLetter(){
+ if(!unlocked||idx!==chapters.length-1||$("final-envelope").hidden||$("open-final-letter").disabled)return;
+ const button=$("open-final-letter");
+ button.disabled=true;
+ $("final-envelope").classList.add("tear-open");
+ const reveal=()=>{
+  finalLetterTimer=0;
+  if(!unlocked||idx!==chapters.length-1)return;
+  button.setAttribute("aria-expanded","true");
+  $("final-envelope").hidden=true;
+  $("letter-content").hidden=false;
+  $("story").classList.remove("sealed-last");
+  $("story").classList.add("unfolded-last");
+  $("next").hidden=false;
+  updateFinale(chapters[idx].scene==="finale");
+  $("headline").focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:"instant"});
+  burst("hearts");
+ };
+ if(reduced)reveal();
+ else finalLetterTimer=setTimeout(reveal,1560);
+}
+$("open-final-letter").addEventListener("click",revealFinalLetter);
 function render(i,focus=true){
  if(!unlocked||i<0||i>=chapters.length) return;
  finishTyping();
+ closeFinalLetter();
  idx=i;const c=chapters[i];
+ const last=i===chapters.length-1;
  document.body.dataset.scene=c.scene;
  $("eyebrow").textContent=c.eyebrow;
  const head=$("headline");head.replaceChildren(document.createTextNode(c.title));
  if(c.accent){head.append(document.createElement("br"));const em=document.createElement("em");em.textContent=c.accent;head.append(em)}
  const msg=$("message");msg.replaceChildren();
  for(const [kind,content] of c.paragraphs){const p=document.createElement("p");p.className=kind;p.textContent=content;if(content.includes("\n"))p.style.whiteSpace="pre-line";msg.append(p)}
- if(i===0)typeLetter(msg);
- updateFinale(c.scene==="finale");
+ if(i===0&&!last)typeLetter(msg);
+ updateFinale(!last&&c.scene==="finale");
  $("next").textContent=c.button;$("back").hidden=i===0;
  $("signature").hidden=!c.signature;$("signature").textContent=c.signature||"";
  $("decoration").innerHTML='<span></span>'+ (c.scene==="reveal"||c.scene==="finale"?"♡":"✧")+'<span></span>';
@@ -93,9 +137,10 @@ function render(i,focus=true){
  $("progress").replaceChildren(...chapters.map((_,n)=>{const s=document.createElement("span");s.className=n===i?"current":n<i?"done":"";return s}));
  $("step").textContent=(i+1)+" of "+chapters.length;
  const card=$("story");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");
- if(focus){head.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})}
- if(c.scene==="reveal")burst("hearts");
- if(c.scene==="finale")burst("fireworks");
+ if(last)prepareFinalLetter(c);
+ if(focus){(last?$("open-final-letter"):head).focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})}
+ if(!last&&c.scene==="reveal")burst("hearts");
+ if(!last&&c.scene==="finale")burst("fireworks");
 }
 function updateCountdown(){
  const ms=Date.parse("2027-01-01T00:00:00+05:30")-Date.now();

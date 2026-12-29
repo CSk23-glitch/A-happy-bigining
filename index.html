@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#111329">
 <title>A Happy Beginning</title>
 <meta name="description" content="A little New Year surprise, written for someone special.">
-<link rel="stylesheet" href="style.css?v=20261229-animations">
+<link rel="stylesheet" href="style.css?v=20261229-final-letter">
 <script defer src="story.js"></script>
-<script defer src="app.js?v=20261229-animations"></script>
+<script defer src="app.js?v=20261229-final-letter"></script>
 </head>
 <body data-scene="night">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -32,6 +32,22 @@
       <noscript><p>Enable JavaScript to open this letter.</p></noscript>
     </section>
     <section id="story" class="letter" hidden aria-live="polite">
+      <div id="final-envelope" hidden>
+        <p class="eyebrow" id="envelope-eyebrow"></p>
+        <h1>A letter, <em>just for you.</em></h1>
+        <button type="button" id="open-final-letter" class="final-envelope-button" aria-expanded="false" aria-controls="letter-content">
+          <span class="sealed-envelope" aria-hidden="true">
+            <span class="sealed-back"></span>
+            <span class="folded-note"><span>For Captain ♡</span></span>
+            <span class="sealed-pocket"></span>
+            <span class="sealed-flap"></span>
+            <span class="wax-seal"><span class="wax-half wax-left">♡</span><span class="wax-half wax-right">♡</span></span>
+          </span>
+          <span class="envelope-instruction">Tap to break the seal</span>
+        </button>
+        <p class="envelope-hint">A little note from my heart to yours.</p>
+      </div>
+      <div id="letter-content">
       <div id="decoration" class="ornament" aria-hidden="true"><span></span>✧<span></span></div>
       <p id="eyebrow" class="eyebrow"></p>
       <h1 id="headline" tabindex="-1"></h1>
@@ -41,6 +57,7 @@
       <div id="finale-art" hidden>
         <div id="infinity-stars" aria-hidden="true"></div>
         <p class="finale-caption">A new year. A new chapter.<br>A beautiful beginning, with you.</p>
+      </div>
       </div>
       <div class="actions">
         <button id="next" type="button" class="primary"></button>
